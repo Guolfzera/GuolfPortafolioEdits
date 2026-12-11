@@ -9,6 +9,7 @@ export const clients: Client[] = [
   { name: "Blumecl", type: "creador" },
   { name: "Vichoobtw", type: "creador" },
   { name: "Flavia Martin", type: "creador" },
+  { name: "Laamomo", type: "creador" },
   { name: "Weones Pencas", type: "creador", note: "Podcast" },
   { name: "AMD", type: "marca" },
   { name: "Fortnite", type: "marca" },

@@ -12,14 +12,14 @@ import { videos } from "@/data/videos";
 import { categories, embedUrl, findVideo, type Category, type Video } from "@/lib/video";
 import { VideoModal } from "./VideoModal";
 import { Particles } from "./Particles";
+import { Results } from "./Results";
 import { longVideos, shorts, useInterleaved, usePlayer, VideoThumb } from "./shared";
+import { clipColors, panel, PanelHeader, SectionTitle } from "./ui";
 
 const byClient = (v: Video) => v.client ?? "";
 
 // Estilo "Timeline": la página es un programa de edición (paneles, bins, pistas y cabezal de reproducción)
 const mono = "font-[family-name:var(--font-tl-mono)]";
-const panel = "rounded-md border border-[#2c2c30] bg-[#1f1f22]/75 backdrop-blur-md";
-const clipColors = ["#8f73d9", "#3fa9a1", "#d46a8c", "#d6b54a", "#5d9de0", "#6bb36b"];
 const TOTAL_SECONDS = 4 * 60 + 12;
 
 function tc(seconds: number) {
@@ -42,6 +42,7 @@ export function Timeline({ photos }: { photos: ResolvedPhoto[] }) {
         <TimelinePanel onPlay={play} />
         <Credits />
         <ShortsBin onPlay={play} />
+        <Results />
         <YoutubeBin onPlay={play} />
         <ThumbsBin />
         <BtsBin photos={photos} />
@@ -57,6 +58,7 @@ export function Timeline({ photos }: { photos: ResolvedPhoto[] }) {
 function TopBar({ time }: { time: number }) {
   const tabs = [
     ["#trabajos", "Shorts"],
+    ["#resultados", "Resultados"],
     ["#youtube", "YouTube"],
     ["#miniaturas", "Miniaturas"],
     ["#bts", "Detrás de escena"],
@@ -80,34 +82,6 @@ function TopBar({ time }: { time: number }) {
       </nav>
       <span className="hidden shrink-0 rounded bg-black/50 px-2 py-1 tabular-nums text-[#5d9de0] sm:inline">{tc(time)}</span>
     </header>
-  );
-}
-
-function PanelHeader({ children, right }: { children: React.ReactNode; right?: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between border-b border-[#2c2c30] px-3 py-2 text-[11px] text-white/50">
-      <span className="flex items-center gap-2">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#5d9de0]" />
-        {children}
-      </span>
-      {right}
-    </div>
-  );
-}
-
-// Título grande y centrado de cada sección, para saber siempre dónde se está
-function SectionTitle({ title, sub }: { title: string; sub: string }) {
-  return (
-    <motion.div
-      className="border-b border-[#2c2c30] px-4 py-5 text-center md:py-6"
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-    >
-      <h2 className="text-xl font-bold tracking-tight text-white md:text-2xl">{title}</h2>
-      <p className="mt-2 text-[10px] uppercase tracking-[0.25em] text-[#5d9de0]">{sub}</p>
-    </motion.div>
   );
 }
 

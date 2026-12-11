@@ -21,6 +21,7 @@ Todo el contenido está en la carpeta `data/`. No hace falta tocar nada más.
 | `data/videos.ts` | Tus videos |
 | `data/youtube.ts` | Videos largos de YouTube (sección YouTube, filtrados por canal) |
 | `data/thumbnails.ts` | Miniaturas (imágenes en `public/thumbnails/`) y el aviso de precio de lanzamiento |
+| `data/stats.ts` | Resultados: likes, comentarios y reproducciones de reels/TikToks, y el caso de crecimiento de Rakyz |
 | `data/photos.ts` | Fotos detrás de escena |
 | `data/clients.ts` | Marcas / clientes |
 

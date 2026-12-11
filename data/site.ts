@@ -16,7 +16,7 @@ export const site = {
     photo: "/photos/cristobal-guolf-editor-de-video.jpg",
     bio: [
       "Soy Cristóbal, pero en la escena me conocen como Guolf. Tengo 24 años y llevo 2 años editando video para creadores de contenido y marcas de la escena chilena.",
-      "He trabajado con Rakyz, Diego Venegas, Blumecl, Vichoobtw, Flavia Martin y el podcast Weones Pencas, y he editado campañas junto a influencers para marcas como Prime Video, AMD, Fortnite, MG Motors, JJO y Delicious Pro.",
+      "He trabajado con Rakyz, Diego Venegas, Blumecl, Vichoobtw, Flavia Martin, Laamomo y el podcast Weones Pencas, y he editado campañas junto a influencers para marcas como Prime Video, AMD, Fortnite, MG Motors, JJO y Delicious Pro.",
       "También trabajo con un equipo con cámara para grabar eventos y producir videos más elaborados, te ayudo con la parte creativa del video y edito formato YouTube: vlogs, videos especiales y podcasts.",
     ],
     highlights: [
@@ -36,7 +36,7 @@ export const site = {
     tools: ["Premiere Pro", "After Effects"],
     stats: [
       { value: 2, suffix: "", label: "Años editando" },
-      { value: 6, suffix: "", label: "Creadores" },
+      { value: 7, suffix: "", label: "Creadores" },
       { value: 6, suffix: "", label: "Marcas en campañas" },
     ],
   },
