@@ -1,9 +1,10 @@
 // Tus videos. Para agregar uno, copia un bloque y cambia los datos.
 // category: "marca" (Marcas & Publicidad) | "entretenimiento" (Entretenimiento / Reels: clips, reels, podcasts, edits)
-// url: link de YouTube (incluye Shorts) o Vimeo.
+// url: link de YouTube (incluye Shorts), Vimeo, reel de Instagram o video de TikTok.
 // client: creador o marca que aparece sobre el título.
 // vertical: true para videos 9:16 (reels, shorts, tiktoks).
-// thumbnail (opcional): imagen propia en /public para la miniatura.
+// thumbnail (opcional): imagen propia en /public para la miniatura. Obligatoria en Instagram y TikTok
+// (guárdala en public/thumbnails/shorts/).
 // El orden de esta lista es el orden en que aparecen en la página (intercalado por categoría).
 import type { Video } from "@/lib/video";
 
@@ -167,5 +168,93 @@ export const videos: Video[] = [
     category: "entretenimiento",
     url: "https://youtube.com/shorts/2MGI4sDzGsE",
     vertical: true,
+  },
+  {
+    title: "Verdad XD",
+    client: "Rakyz",
+    category: "entretenimiento",
+    url: "https://www.instagram.com/p/DaTlZ1utnsd/",
+    vertical: true,
+    thumbnail: "/thumbnails/shorts/rakyz-verdad.jpg",
+  },
+  {
+    title: "Estamos callando a españoles",
+    client: "Rakyz",
+    category: "entretenimiento",
+    url: "https://www.instagram.com/p/DglaSh9BoTo/",
+    vertical: true,
+    thumbnail: "/thumbnails/shorts/rakyz-callando-a-espanoles.jpg",
+  },
+  {
+    title: "Déjenme comer tranquilo",
+    client: "Rakyz",
+    category: "entretenimiento",
+    url: "https://www.instagram.com/p/DgaeqCmBHOE/",
+    vertical: true,
+    thumbnail: "/thumbnails/shorts/rakyz-dejenme-comer-tranquilo.jpg",
+  },
+  {
+    title: "Me desdoblé en plena partida",
+    client: "Blumecl",
+    category: "entretenimiento",
+    url: "https://www.instagram.com/p/DZyQa6YR0AO/",
+    vertical: true,
+    thumbnail: "/thumbnails/shorts/blumecl-me-desdoble-valorant.jpg",
+  },
+  {
+    title: "Jugadores así en CS",
+    client: "Blumecl",
+    category: "entretenimiento",
+    url: "https://www.instagram.com/p/DcHmCyupz9a/",
+    vertical: true,
+    thumbnail: "/thumbnails/shorts/blumecl-jugadores-cs.jpg",
+  },
+  {
+    title: "¿Me parezco a Nikkicl?",
+    client: "Blumecl",
+    category: "entretenimiento",
+    url: "https://www.instagram.com/p/DaWNTUOJ8Ql/",
+    vertical: true,
+    thumbnail: "/thumbnails/shorts/blumecl-nikkicl.jpg",
+  },
+  {
+    title: "Joyitas del CS",
+    client: "Vichoobtw",
+    category: "entretenimiento",
+    url: "https://www.tiktok.com/@vichoo/video/7670314532065037589",
+    vertical: true,
+    thumbnail: "/thumbnails/shorts/vichoobtw-joyitas-cs.jpg",
+  },
+  {
+    title: "Aquí está tu TikTok, Andresito",
+    client: "Vichoobtw",
+    category: "entretenimiento",
+    url: "https://www.tiktok.com/@vichoo/video/7673281443375664405",
+    vertical: true,
+    thumbnail: "/thumbnails/shorts/vichoobtw-tiktok-andresito.jpg",
+  },
+  {
+    title: "Es broma ya… 67",
+    client: "Laamomo",
+    category: "entretenimiento",
+    url: "https://www.instagram.com/p/Db_wMAeAhZP/",
+    vertical: true,
+    thumbnail: "/thumbnails/shorts/laamomo-es-broma-67.jpg",
+  },
+  {
+    title: "Reacción a la win de Leviatán",
+    client: "Laamomo",
+    category: "entretenimiento",
+    url: "https://www.instagram.com/p/DZ6FDQqgMmU/",
+    vertical: true,
+    thumbnail: "/thumbnails/shorts/laamomo-reaccion-leviatan.jpg",
+  },
+  {
+    title: "Nadie me entiende…",
+    client: "Laamomo",
+    category: "entretenimiento",
+    url: "https://www.instagram.com/p/DcCmQ7FgR84/",
+    vertical: true,
+    thumbnail: "/thumbnails/shorts/laamomo-nadie-me-entiende.jpg",
   },
 ];

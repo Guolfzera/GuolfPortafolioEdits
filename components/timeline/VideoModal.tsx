@@ -3,11 +3,14 @@
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLenis } from "lenis/react";
-import { videoLabel, embedUrl, type Video } from "@/lib/video";
+import { videoLabel, embedUrl, parseVideo, type Video } from "@/lib/video";
 
 export function VideoModal({ video, onClose }: { video: Video | null; onClose: () => void }) {
   const lenis = useLenis();
   const src = video ? embedUrl(video.url) : null;
+  // Instagram y TikTok a veces piden abrir su app en el celular: se deja un link directo
+  const provider = video ? parseVideo(video.url)?.provider : undefined;
+  const external = provider === "instagram" ? "Ver en Instagram" : provider === "tiktok" ? "Ver en TikTok" : null;
 
   useEffect(() => {
     if (!video) return;
@@ -62,6 +65,16 @@ export function VideoModal({ video, onClose }: { video: Video | null; onClose: (
                   {video.client && ` · ${video.client}`}
                 </p>
                 <h3 className="font-display text-xl font-bold">{video.title}</h3>
+                {external && (
+                  <a
+                    href={video.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-1 inline-block text-xs text-[#5d9de0] underline-offset-2 hover:underline"
+                  >
+                    {external} ↗
+                  </a>
+                )}
               </div>
               <button
                 onClick={onClose}

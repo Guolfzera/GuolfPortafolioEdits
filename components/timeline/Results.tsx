@@ -4,15 +4,11 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { site } from "@/data/site";
 import { caseStudy, followers, posts, statsUpdated, type PostStat } from "@/data/stats";
+import { fullNumber, shortNumber } from "@/lib/format";
 import { clipColors, panel, PanelHeader, SectionTitle } from "./ui";
 
-// Números con punto de miles (igual en servidor y cliente, sin depender del locale)
-const full = (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-function short(n: number) {
-  if (n >= 1e6) return `${(n / 1e6).toFixed(1).replace(".", ",")}M`;
-  if (n >= 1e4) return `${Math.round(n / 1000)}K`;
-  return full(n);
-}
+const full = fullNumber;
+const short = shortNumber;
 
 // Resultados como los "scopes" de un programa de edición: medidores con datos reales
 export function Results() {

@@ -1,3 +1,5 @@
+import { parseVideo } from "@/lib/video";
+
 // Estadísticas públicas de los videos editados (Instagram, TikTok e InsTrack).
 // Para agregar un reel o TikTok: copia una línea de `posts` y cambia los números.
 // Actualiza `statsUpdated` cada vez que vuelvas a revisar los números.
@@ -64,3 +66,13 @@ export const caseStudy = {
     { date: "11 dic", followers: 81900 },
   ] as { date: string; followers: number; reel?: string }[],
 };
+
+// Estadísticas de un video de la página (se buscan por el link, da igual el formato)
+export function statsFor(url: string) {
+  const target = parseVideo(url);
+  if (!target) return undefined;
+  return posts.find((p) => {
+    const v = parseVideo(p.url);
+    return v?.provider === target.provider && v.id === target.id;
+  });
+}

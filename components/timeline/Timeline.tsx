@@ -8,8 +8,10 @@ import { clients } from "@/data/clients";
 import { services } from "@/data/services";
 import type { Photo } from "@/data/photos";
 import { thumbnails } from "@/data/thumbnails";
+import { statsFor } from "@/data/stats";
+import { fullNumber, shortNumber } from "@/lib/format";
 import { videos } from "@/data/videos";
-import { categories, embedUrl, findVideo, type Category, type Video } from "@/lib/video";
+import { categories, embedUrl, findVideo, formatLabel, type Category, type Video } from "@/lib/video";
 import { VideoModal } from "./VideoModal";
 import { Particles } from "./Particles";
 import { Results } from "./Results";
@@ -17,6 +19,43 @@ import { longVideos, shorts, useInterleaved, usePlayer, VideoThumb } from "./sha
 import { clipColors, panel, PanelHeader, SectionTitle } from "./ui";
 
 const byClient = (v: Video) => v.client ?? "";
+
+// Creadores de una lista, del que tiene más videos al que tiene menos
+function clientsOf(list: Video[]) {
+  const count = new Map<string, number>();
+  for (const v of list) if (v.client) count.set(v.client, (count.get(v.client) ?? 0) + 1);
+  return [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+
+// Fila de botones para filtrar por creador
+function ClientFilter({
+  list,
+  value,
+  onChange,
+}: {
+  list: Video[];
+  value: string;
+  onChange: (client: string) => void;
+}) {
+  const options: [string, string, number][] = [["all", "Todos", list.length], ...clientsOf(list).map(([c, n]) => [c, c, n] as [string, string, number])];
+  return (
+    <div className="flex items-center gap-1 overflow-x-auto border-b border-[#2c2c30] px-3 py-2 [scrollbar-width:none]">
+      <span className="mr-1 shrink-0 text-[10px] uppercase tracking-[0.2em] text-white/35">Creador</span>
+      {options.map(([id, label, n]) => (
+        <button
+          key={id}
+          onClick={() => onChange(id)}
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded px-3 py-1 text-xs ${
+            value === id ? "bg-[#5d9de0] text-black" : "text-white/50 hover:bg-white/5 hover:text-white"
+          }`}
+        >
+          {label}
+          <span className={value === id ? "text-black/55" : "text-white/25"}>{n}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 // Estilo "Timeline": la página es un programa de edición (paneles, bins, pistas y cabezal de reproducción)
 const mono = "font-[family-name:var(--font-tl-mono)]";
@@ -292,9 +331,11 @@ function fillRows(list: Video[], cols: number) {
 
 function ShortsBin({ onPlay }: { onPlay: (v: Video) => void }) {
   const [filter, setFilter] = useState<Category | "all">("all");
+  const [client, setClient] = useState("all");
   const [more, setMore] = useState(false);
   const ordered = useInterleaved(shorts, byClient);
-  const list = filter === "all" ? ordered : ordered.filter((v) => v.category === filter);
+  const byCategory = filter === "all" ? ordered : ordered.filter((v) => v.category === filter);
+  const list = client === "all" ? byCategory : byCategory.filter((v) => v.client === client);
   const cols = useGridColumns();
   const visible = more ? list : fillRows(list, cols);
   const hiddenCount = list.length - visible.length;
@@ -309,6 +350,7 @@ function ShortsBin({ onPlay }: { onPlay: (v: Video) => void }) {
             key={c.id}
             onClick={() => {
               setFilter(c.id);
+              setClient("all");
               setMore(false);
             }}
             className={`rounded px-3 py-1 text-xs ${filter === c.id ? "bg-[#5d9de0] text-black" : "text-white/50 hover:bg-white/5"}`}
@@ -317,6 +359,14 @@ function ShortsBin({ onPlay }: { onPlay: (v: Video) => void }) {
           </button>
         ))}
       </div>
+      <ClientFilter
+        list={byCategory}
+        value={client}
+        onChange={(c) => {
+          setClient(c);
+          setMore(false);
+        }}
+      />
 
       {/* Mesa de trabajo con puntos, donde los clips quedan "tirados" */}
       <div className="grid grid-flow-dense grid-cols-2 gap-x-5 gap-y-8 bg-[radial-gradient(rgb(255_255_255/0.06)_1px,transparent_1px)] p-5 pt-8 [background-size:18px_18px] sm:grid-cols-3 md:grid-cols-4 md:gap-x-7 md:p-8 lg:grid-cols-5">
@@ -357,9 +407,7 @@ function ShortsBin({ onPlay }: { onPlay: (v: Video) => void }) {
                 <span className="absolute left-2 top-2 flex items-center gap-1 rounded bg-black/60 px-1.5 py-0.5 text-[9px] text-white/80 backdrop-blur">
                   <span className="h-1.5 w-1.5 rounded-full bg-red-500" /> {v.vertical ? "9:16" : "16:9"}
                 </span>
-                <span className="absolute right-2 top-2 rounded bg-black/60 px-1.5 py-0.5 text-[9px] text-white/60 backdrop-blur">
-                  fx
-                </span>
+                <ShortStats video={v} />
                 <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 scale-75 place-items-center rounded-full bg-[#5d9de0] text-black opacity-0 shadow-[0_0_30px_rgb(93_157_224/0.6)] transition-all duration-300 group-hover:scale-100 group-hover:opacity-100">
                   ▶
                 </span>
@@ -373,7 +421,7 @@ function ShortsBin({ onPlay }: { onPlay: (v: Video) => void }) {
                 <p className="truncate font-sans text-[13px] font-medium leading-tight text-white/90">{v.title}</p>
                 <p className="mt-0.5 flex items-center gap-1.5 text-[10px] text-white/40">
                   <span className="h-1 w-3 rounded-full" style={{ background: color }} />
-                  {v.client} · {v.category === "marca" ? "Campaña" : "Clip"}
+                  {v.client} · {v.category === "marca" ? "Campaña" : formatLabel(v)}
                 </p>
               </div>
             </motion.button>
@@ -393,10 +441,55 @@ function ShortsBin({ onPlay }: { onPlay: (v: Video) => void }) {
   );
 }
 
+// Esquina superior derecha de la portada: reproducciones o likes reales del video (si están en data/stats.ts)
+function ShortStats({ video }: { video: Video }) {
+  const st = statsFor(video.url);
+  if (!st)
+    return (
+      <span className="absolute right-2 top-2 rounded bg-black/60 px-1.5 py-0.5 text-[9px] text-white/60 backdrop-blur">fx</span>
+    );
+  const rows = [
+    ...(st.views ? [["play", st.views, "reproducciones"] as const] : []),
+    ["heart", st.likes, "likes"] as const,
+    ["comment", st.comments, "comentarios"] as const,
+  ];
+  return (
+    <span className="absolute right-2 top-2 flex flex-col items-end gap-0.5">
+      {rows.map(([icon, n, label], i) => (
+        <span
+          key={label}
+          title={`${fullNumber(n)} ${label}`}
+          className={`flex items-center gap-1 rounded bg-black/65 px-1.5 py-0.5 tabular-nums backdrop-blur ${
+            i === 0 ? "text-[11px] font-bold text-white" : "text-[9px] text-white/75"
+          }`}
+        >
+          <StatIcon name={icon} className={i === 0 ? "h-2.5 w-2.5 text-[#5d9de0]" : "h-2 w-2 text-white/55"} />
+          {shortNumber(n)}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function StatIcon({ name, className }: { name: "play" | "heart" | "comment"; className: string }) {
+  const d = {
+    play: "M5 3.5v17l14-8.5z",
+    heart: "M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z",
+    comment: "M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H9l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z",
+  }[name];
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className={`shrink-0 fill-current ${className}`}>
+      <path d={d} />
+    </svg>
+  );
+}
+
 // Carrusel de videos largos con una mini regla y cabezal que siguen el desplazamiento
 function YoutubeBin({ onPlay }: { onPlay: (v: Video) => void }) {
   const row = useRef<HTMLDivElement>(null);
-  const ordered = useInterleaved(longVideos, byClient);
+  const [client, setClient] = useState("all");
+  const all = useInterleaved(longVideos, byClient);
+  const ordered = client === "all" ? all : all.filter((v) => v.client === client);
   const { scrollXProgress } = useScroll({ container: row });
   const head = useTransform(useSpring(scrollXProgress, { stiffness: 200, damping: 30 }), [0, 1], ["0%", "100%"]);
   return (
@@ -404,16 +497,24 @@ function YoutubeBin({ onPlay }: { onPlay: (v: Video) => void }) {
       <PanelHeader
         right={
           <span className="flex items-center gap-3">
-            <span className="hidden sm:inline">{longVideos.length} elementos · 1920×1080</span>
+            <span className="hidden sm:inline">{ordered.length} elementos · 1920×1080</span>
           </span>
         }
       >
         Bin: YouTube
       </PanelHeader>
       <SectionTitle title="Videos de YouTube" sub="Videos largos editados · formato horizontal 16:9" />
+      <ClientFilter
+        list={longVideos}
+        value={client}
+        onChange={(c) => {
+          setClient(c);
+          row.current?.scrollTo({ left: 0 });
+        }}
+      />
 
       <div className="relative">
-      <SideArrows target={row} />
+      <SideArrows target={row} watch={client} />
       <div ref={row} className="flex snap-x snap-mandatory gap-4 overflow-x-auto p-4 [scrollbar-width:none] md:p-5">
         {ordered.map((v, i) => {
           const color = clipColors[(i + 2) % clipColors.length];
@@ -495,7 +596,8 @@ function ScrollRuler({ target, count, offset = 0 }: { target: React.RefObject<HT
 }
 
 // Flechas a los costados de un carrusel; se ocultan al llegar al inicio o al final
-function SideArrows({ target }: { target: React.RefObject<HTMLDivElement | null> }) {
+// watch: cambia cuando cambia el contenido (por ejemplo al filtrar), para recalcular las flechas
+function SideArrows({ target, watch }: { target: React.RefObject<HTMLDivElement | null>; watch?: unknown }) {
   const [edge, setEdge] = useState({ start: true, end: false });
 
   useEffect(() => {
@@ -510,7 +612,7 @@ function SideArrows({ target }: { target: React.RefObject<HTMLDivElement | null>
       el.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [target]);
+  }, [target, watch]);
 
   const scroll = (dir: number) =>
     target.current?.scrollBy({ left: dir * target.current.clientWidth * 0.85, behavior: "smooth" });
